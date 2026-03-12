@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Prompts PFEQ pour Enseignants</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for smooth transitions and scrollbars */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #c7c7cc; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-800">
+
+    <div class="p-4 sm:p-8 max-w-7xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Générateur de Prompts IA PFEQ 🧠</h1>
+            <p class="text-lg text-gray-600">Un environnement sur mesure. Remplissez les champs de haut en bas.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- COLONNE GAUCHE : FORMULAIRE -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- SECTION 1 -->
+                <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-indigo-500">
+                    <h2 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        1. Contexte Pédagogique
+                    </h2>
+                    <hr class="mb-4" />
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Niveau Scolaire</label>
+                        <select id="niveauScolaire" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border" onchange="toggleAutre('niveauScolaire', 'niveauScolaireAutre')">
+                            <option value="">-- Sélectionnez un niveau --</option>
+                        </select>
+                        <input type="text" id="niveauScolaireAutre" placeholder="Précisez le niveau..." class="mt-2 w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border hidden fade-in">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Discipline Enseignée</label>
+                        <select id="discipline" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border" onchange="handleDisciplineChange()">
+                            <option value="">-- Sélectionnez une discipline --</option>
+                        </select>
+                        <input type="text" id="disciplineAutre" placeholder="Précisez la discipline..." class="mt-2 w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border hidden fade-in">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Profils d'élèves visés (Sélection multiple)</label>
+                        <div id="profilsContainer" class="flex flex-wrap gap-2 mb-2"></div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <input type="text" id="customProfilInput" placeholder="Autre profil..." class="block w-full sm:text-sm border-gray-300 rounded-md p-2 border">
+                            <button type="button" onclick="addCustomCheckbox('profilsContainer', 'customProfilInput')" class="px-3 py-2 bg-indigo-100 text-indigo-700 rounded-md hover:bg-indigo-200 text-sm font-medium">Ajouter</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                        <label class="block text-sm text-gray-700 mb-2 leading-relaxed">
+                            <span class="font-bold text-indigo-900">Cible Spécifique :</span> Exemple : L’élève sera en mesure de trouver des fractions équivalentes aux fractions 1/2, 1/3 et 1/4. L’élève sera en mesure de représenter les fractions 1/2, 1/3, 1/4 et leurs fractions équivalentes à l’aide de modèles visuels (bandes, cercles, droites numériques).
+                        </label>
+                        <textarea id="cibleApprentissage" rows="4" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border bg-white" placeholder="Ex: L'élève sera en mesure de..."></textarea>
+                    </div>
+                </div>
+
+                <!-- SECTION 2 -->
+                <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-indigo-500">
+                    <h2 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        2. Rôle de l'IA
+                    </h2>
+                    <hr class="mb-4" />
+                    <select id="roleIA" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border" onchange="toggleAutre('roleIA', 'roleIAAutre')">
+                        <option value="">-- Sélectionnez le rôle de l'IA --</option>
+                    </select>
+                    <input type="text" id="roleIAAutre" placeholder="Précisez le rôle..." class="mt-2 w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border hidden fade-in">
+                </div>
+
+                <!-- SECTION 3 -->
+                <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-indigo-500">
+                    <h2 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        3. Action (Tâche et Critères)
+                    </h2>
+                    <hr class="mb-4" />
+
+                    <!-- Avertissement discipline -->
+                    <div id="disciplineWarning" class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4 rounded-r">
+                        <p class="text-sm text-blue-700">Sélectionnez une <strong>Discipline Enseignée</strong> (Étape 1) pour afficher les options.</p>
+                    </div>
+
+                    <!-- Conteneur Spécifique (Standard ou Math) -->
+                    <div id="disciplineSpecificContainer" class="hidden">
+                        
+                        <!-- Cible Générale (Visible pour toutes les matières) -->
+                        <div class="mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <label class="block text-sm text-gray-700 mb-2 leading-relaxed">
+                                <span class="font-bold text-gray-900">Intention pédagogique (cible générale) :</span> Ces cibles seront davantage en lien avec les critères d'évaluation dans les différentes matières, soit en écriture (adaptation à la situation d'écriture, cohérence du texte, vocabulaire, construction de phrase, grammaire et orthographe). En lecture, ces cibles doivent être en lien avec les dimensions de la lecture. En mathématiques, avec les critères d'évaluation en situation d'application et en situation-problème. <br>
+                                <span class="italic text-indigo-600 mt-1 inline-block">C'est la différence entre cible spécifique et cible générale.</span>
+                            </label>
+                            <textarea id="intentionPedagogique" rows="2" class="block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2 border bg-white" placeholder="Ex: L'élève sera capable de..."></textarea>
+                        </div>
+
+                        <!-- Bloc Compétence Standard -->
+                        <div id="standardCompetenceBlock" class="mb-6 hidden">
+                            <label class="block text-sm font-medium text-gray-700">Compétence visée</label>
+                            <select id="competenceTravaillee" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm p-2 border" onchange="toggleAutre('competenceTravaillee', 'competenceTravailleeAutre')"></select>
+                            <input type="text" id="competenceTravailleeAutre" placeholder="Précisez..." class="mt-2 w-full border-gray-300 rounded-md shadow-sm p-2 border hidden fade-in">
+                        </div>
+
+                        <!-- Bloc Spécifique Mathématiques -->
+                        <div id="mathSpecificBlock" class="mb-6 p-4 border border-blue-200 bg-blue-50 rounded-lg hidden fade-in">
+                            <h3 class="font-bold text-blue-800 mb-3 text-lg">Paramètres Mathématiques</h3>
+                            
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700">Compétence à travailler</label>
+                                <select id="mathCompetence" class="mt-1 block w-full border-gray-300 rounded-md p-2 border shadow-sm">
+                                    <option value="">-- Choisir la compétence --</option>
+                                    <option value="Résoudre une situation-problème mathématique">Résoudre une situation-problème mathématique</option>
+                                    <option value="Déployer un raisonnement mathématique">Déployer un raisonnement mathématique</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Cycle d'enseignement</label>
+                                    <select id="mathCycle" class="mt-1 block w-full border-gray-300 rounded-md p-2 border shadow-sm" onchange="handleMathCycleChange()">
+                                        <option value="">-- Choisir le cycle --</option>
+                                        <option value="1">Cycle 1</option>
+                                        <option value="2">Cycle 2</option>
+                                        <option value="3">Cycle 3</option>
+                                    </select>
+                                </div>
+                                <div id="mathGradeContainer" class="hidden">
+                                    <label class="block text-sm font-medium text-gray-700">Année ciblée</label>
+                                    <select id="mathGrade" class="mt-1 block w-full border-gray-300 rounded-md p-2 border shadow-sm text-blue-700 font-bold" onchange="renderMathConcepts()">
+                                        <!-- Rempli dynamiquement -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="mathConceptsUI" class="hidden mt-4 bg-white p-4 rounded-md border shadow-sm">
+                                <h4 class="font-semibold text-gray-800 mb-2 border-b pb-2">Concepts mathématiques à cibler</h4>
+                                <p class="text-xs text-gray-500 mb-3 italic">Légende : <span class="text-blue-600 font-bold">Bleu (Année ciblée)</span>, <span class="font-bold text-gray-800">Noir gras (Autre année du cycle)</span>, <span class="opacity-50 text-gray-500">Gris pâle (Autres cycles)</span>.</p>
+                                <div id="mathConceptsList" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                                    <!-- Rempli dynamiquement -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Listes Standard (Processus, Contenus, Productions) - Cachées si Math -->
+                        <div id="standardListsBlock" class="space-y-4 mb-6">
+                            <!-- Rempli dynamiquement par JS -->
+                        </div>
+
+                    </div>
+
+                    <!-- Stratégies et Structures (Toujours affichés) -->
+                    <div id="globalListsBlock" class="space-y-4 mb-6">
+                        <!-- Rempli dynamiquement par JS -->
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700">Matériel (optionnel)</label>
+                        <input type="text" id="materiel" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm p-2 border" placeholder="Ex: Matériel de manipulation Base 10...">
+                    </div>
+                    
+                    <div class="mt-4 border-t pt-4">
+                        <label class="block text-sm font-medium text-gray-700">Canevas de planification (Optionnel)</label>
+                        <textarea id="canevasPlanification" rows="3" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm p-2 border" placeholder="Collez ici le tableau ou la structure que l'IA doit remplir..."></textarea>
+                    </div>
+                </div>
+
+                <!-- SECTION 4 & 5 -->
+                <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-indigo-500">
+                    <h2 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        4 & 5. Format et Ton
+                    </h2>
+                    <hr class="mb-4" />
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <select id="formatReponse" class="w-full border-gray-300 rounded-md shadow-sm p-2 border" onchange="toggleAutre('formatReponse', 'formatReponseAutre')">
+                                <option value="">-- Choix du format --</option>
+                            </select>
+                            <input type="text" id="formatReponseAutre" placeholder="Précisez le format..." class="mt-2 w-full border-gray-300 rounded-md shadow-sm p-2 border hidden fade-in">
+                        </div>
+                        <div>
+                            <select id="tonReponse" class="w-full border-gray-300 rounded-md shadow-sm p-2 border" onchange="toggleAutre('tonReponse', 'tonReponseAutre')">
+                                <option value="">-- Choix du ton --</option>
+                            </select>
+                            <input type="text" id="tonReponseAutre" placeholder="Précisez le ton..." class="mt-2 w-full border-gray-300 rounded-md shadow-sm p-2 border hidden fade-in">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="generatePrompt()" class="w-full py-4 mt-4 bg-green-600 text-white font-bold rounded-xl shadow-lg hover:bg-green-700 transition flex justify-center items-center text-lg">
+                    <svg class="mr-3 w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    GÉNÉRER LA REQUÊTE POUR L'IA
+                </button>
+            </div>
+
+            <!-- COLONNE DROITE : RÉSULTAT ET HISTORIQUE -->
+            <div class="lg:col-span-1 space-y-8">
+                <!-- RÉSULTAT -->
+                <div class="p-6 bg-white rounded-xl shadow-lg border-t-8 border-green-500 sticky top-4">
+                    <h2 class="text-xl font-bold text-green-700 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Résultat
+                    </h2>
+                    <div id="resultContainer" class="hidden fade-in">
+                        <pre id="promptOutput" class="bg-gray-50 p-4 rounded-lg text-xs whitespace-pre-wrap max-h-96 overflow-y-auto border border-gray-200 text-gray-800 font-mono shadow-inner"></pre>
+                        <button id="copyBtn" onclick="copyPrompt()" class="mt-4 w-full py-3 rounded-lg text-white font-bold flex items-center justify-center transition bg-indigo-600 hover:bg-indigo-700">
+                            <svg class="mr-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            <span id="copyText">Copier la requête</span>
+                        </button>
+                    </div>
+                    <div id="emptyResultState" class="text-center p-8 bg-gray-50 border border-dashed border-gray-300 rounded-lg">
+                        <p class="text-gray-500 italic">Remplissez les champs à gauche et cliquez sur Générer pour voir votre requête.</p>
+                    </div>
+                </div>
+
+                <!-- HISTORIQUE -->
+                <div class="p-6 bg-white rounded-xl shadow-lg border-l-4 border-gray-400">
+                    <h2 class="text-xl font-bold text-gray-700 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        Historique
+                    </h2>
+                    <div id="historyList" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p class="text-sm text-gray-400 italic" id="emptyHistory">Aucun historique pour le moment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- DONNÉES PFEQ ---
+        const niveaux = ["Préscolaire", "1e année du primaire", "2e année du primaire", "3e année du primaire", "4e année du primaire", "5e année du primaire", "6e année du primaire", "Adaptation scolaire primaire (1er cycle)", "Adaptation scolaire primaire (2e cycle)", "Adaptation scolaire primaire (3e cycle du primaire)", "Adaptation scolaire secondaire", "Adaptation scolaire (FPT)", "1er cycle du secondaire", "2e cycle du secondaire"];
+        const profilsEleves = ["Classe hétérogène (profils variés)", "Difficultés au niveau de la compréhension en lecture", "Difficultés d'apprentissage (DAL)", "Difficultés à s'organiser (Fonctions exécutives)", "Élèves avec un trouble du langage (TSL)", "Élèves ayant un TSA", "Élèves ayant un TDAH", "Élèves doués (enrichissement)", "Élèves allophones (besoin de soutien en français)", "Élèves ayant des difficultés à gérer leurs émotions", "Élèves très rapides/autonomes", "Manque de motivation ou d'engagement"];
+        const rolesIA = ["Concepteur pédagogique dans la planification", "Concepteur pédagogique dans la planification de l'évaluation", "Expert de la différenciation", "Créateur d'activités variées pour enseigner de manière efficace", "Correcteur de texte (avec critères précis)", "Spécialiste en évaluation formative"];
+        const formatsReponse = ["Tableau à quatre colonnes (contenus–processus–productions-structures)", "Liste à puces simple et claire", "Canevas de planification détaillé pour une période de 60 minutes", "Scénario d'enseignement étape par étape (Début, Milieu, Fin)", "Liste de 5 idées d'évaluation différenciée"];
+        const tonsReponse = ["Professionnel, clair et structuré", "Concise, directe et facilement transférable", "Pédagogique et explicatif (pour comprendre les choix)", "Pratique et concret, orienté vers l’action en classe", "Bienveillant et encourageant"];
+        
+        const strategiesEfficaces = ["Clarifier la cible à atteindre", "Offrir une rétroaction précise et significative", "Construire des référentiels visuels (ancrages)", "Enseignement explicite (Modelage, Pratique guidée, autonome)", "Questionner pour vérifier la compréhension", "Mettre les élèves en action rapidement", "Activer les connaissances antérieures", "Métacognition (réflexion sur l'apprentissage)"];
+        const structuresPedagogiques = ["Travail individuel", "Travail en ateliers rotatifs", "Travail en dyades (paires)", "Travail en sous-groupes homogènes pour l'enseignement explicite", "Travail en sous-groupes hétérogènes pour la collaboration", "Période d'enseignement magistral courte et ciblée", "Tutorat par les pairs", "Classe inversée", "Cercle de lecture/discussion"];
+
+        const matieresEtCompetences = {
+            "Français, langue d'enseignement": { competences: ["Lire des textes variés", "Écrire des textes variés", "Communiquer oralement"], contenus: ["Genres et types de textes", "Procédés linguistiques (syntaxe, ponctuation)", "Organisation des idées", "Vocabulaire spécifique", "Grammaire du texte", "Grammaire de la phrase"], processus: ["Planification", "Rédaction (brouillon)", "Révision", "Correction", "Stratégies de lecture (survol, inférence)", "Processus interactif (écoute/parole)"], productions: ["Récit", "Texte descriptif", "Texte d'opinion/argumentatif", "Courriel/Lettre", "Présentation orale", "Journal de bord"] },
+            "Mathématique": { competences: [], contenus: [], processus: [], productions: [] }, 
+            "Science et technologie": { competences: ["Proposer des explications ou des solutions à des problèmes", "Mettre à profit les outils, objets et procédés", "Communiquer à l'aide des langages"], contenus: ["Univers matériel", "Terre et espace", "Univers vivant", "Univers technologique", "Concept d'énergie"], processus: ["Démarche d'investigation scientifique", "Design technologique", "Expérimentation", "Observation", "Analyse de résultats"], productions: ["Rapport de laboratoire", "Maquette/Prototype", "Protocole expérimental", "Affiche scientifique", "Présentation de recherche"] },
+            "Anglais, langue seconde": { competences: ["Interagir en anglais", "Comprendre des textes oraux et écrits", "Produire des textes oraux et écrits"], contenus: ["Vocabulaire thématique", "Structures grammaticales", "Phonétique et prononciation", "Aspects culturels"], processus: ["Écoute active (Listening)", "Prise de notes", "Stratégies de compensation", "Lecture guidée (Reading)"], productions: ["Dialogue/Interaction", "Petit sketch", "Rapport de lecture", "Jeu de rôle", "Texte court (Writing)"] },
+            "Univers social (Histoire, Géographie)": { competences: ["Comprendre l'organisation des sociétés sur son territoire et dans le temps", "Interpréter les réalités sociales à l'aide de la méthode des sciences humaines"], contenus: ["Notions de temps et d'espace", "Organisation politique et économique", "Héritage culturel", "Enjeux sociaux contemporains", "Réalités territoriales"], processus: ["Recherche documentaire", "Analyse de sources primaires/secondaires", "Débat et discussion", "Cartographie", "Interrogation d'une réalité sociale"], productions: ["Ligne du temps", "Exposé oral", "Analyse de carte", "Dossier de recherche documentaire"] },
+            "Éthique et culture religieuse": { competences: ["Réfléchir sur des questions éthiques", "Manifester une compréhension du phénomène religieux", "Pratiquer le dialogue"], contenus: ["Valeurs et normes", "Récits fondateurs", "Croyances et pratiques", "Ordre social", "Repères culturels"], processus: ["Délibération éthique", "Comparaison de perspectives", "Exploration de textes/pratiques", "Mise en situation de dialogue"], productions: ["Réflexion personnelle structurée", "Synthèse comparative", "Présentation d'une tradition", "Rapport de débat"] }
+        };
+
+        // --- DONNÉES MATHÉMATIQUES ---
+        const mathConceptsData = [
+            // A. ARITHMÉTIQUE
+            { cat: "A. ARITHMÉTIQUE", text: "Compter ou réciter la comptine des nombres par ordre croissant", grade: 1 },
+            { cat: "A. ARITHMÉTIQUE", text: "Compter ou réciter la comptine par ordre décroissant", grade: 2 },
+            { cat: "A. ARITHMÉTIQUE", text: "Compter par bonds", grade: 3 }, 
+            { cat: "A. ARITHMÉTIQUE", text: "Dénombrer des collections réelles ou dessinées", grade: 1 },
+            { cat: "A. ARITHMÉTIQUE", text: "Lire et écrire tout nombre naturel", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE", text: "Représenter des nombres naturels : accent mis sur le groupement", grade: 1 },
+            { cat: "A. ARITHMÉTIQUE", text: "Représenter des nombres naturels : accent mis sur l’échange (base 10)", grade: 3 },
+            { cat: "A. ARITHMÉTIQUE", text: "Représenter des nombres naturels : accent mis sur la valeur de position", grade: 4 },
+            { cat: "A. ARITHMÉTIQUE", text: "Représenter la puissance d’un nombre naturel", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE", text: "Composer et décomposer un nombre naturel", grade: 4 },
+            { cat: "A. ARITHMÉTIQUE", text: "Reconnaître des expressions équivalentes (ex: 52 = 40 + 12)", grade: 2 },
+            { cat: "A. ARITHMÉTIQUE", text: "Comparer entre eux des nombres naturels", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE", text: "Ordonner des nombres naturels", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE", text: "Décrire des régularités numériques (ex: pairs/impairs, divisibilité)", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE", text: "Situer des nombres naturels sur un axe (droite numérique)", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE", text: "Identifier les propriétés des nombres naturels (pair, impair, premier, composé)", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE", text: "Classifier des nombres naturels de diverses façons", grade: 4 },
+            { cat: "A. ARITHMÉTIQUE", text: "Faire une approximation d’une collection (estimer)", grade: 5 },
+            // Fractions
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Reconnaître des fractions provenant de la vie courante", grade: 3 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Représenter une fraction de différentes façons (partie d'un tout/collection)", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Associer une fraction à une partie d’un tout ou d'une collection", grade: 4 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Reconnaître les différents sens de la fraction (partage, division, rapport)", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Distinguer le rôle du numérateur et du dénominateur", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Lire et écrire une fraction", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Comparer une fraction à 0, à 1/2 ou à 1", grade: 4 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Vérifier l’équivalence de deux fractions", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Associer un nombre décimal ou un pourcentage à une fraction", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Ordonner des fractions (dénominateurs identiques ou multiples)", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Situer des fractions sur un axe", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Fractions)", text: "Reconnaître des fractions irréductibles", grade: 6 },
+            // Décimaux
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Représenter des nombres décimaux (matériel concret ou dessins)", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Reconnaître des représentations équivalentes de nombres décimaux", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Lire et écrire des nombres écrits en notation décimale", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Reconnaître le rôle de la virgule et la valeur de position", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Composer et décomposer un nombre décimal", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Reconnaître des expressions numériques équivalentes", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Situer des nombres décimaux sur un axe", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Comparer entre eux des nombres décimaux", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Faire une approximation (arrondir, tronquer)", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Ordonner des nombres décimaux", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Nombres décimaux)", text: "Associer une fraction ou un pourcentage à un nombre décimal", grade: 5 },
+            // Entiers
+            { cat: "A. ARITHMÉTIQUE (Nombres entiers)", text: "Représenter des nombres entiers", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Nombres entiers)", text: "Lire et écrire des nombres entiers", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Nombres entiers)", text: "Situer des nombres entiers sur un axe", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Nombres entiers)", text: "Comparer et ordonner des nombres entiers", grade: 6 },
+            // Opérations - Sens
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Reconnaître l’opération à effectuer", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Traduire une situation d'addition ou de soustraction", grade: 2 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Traduire une situation par une composition de transformations", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Traduire une situation de multiplication ou division", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Établir la relation d’égalité entre des expressions numériques", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Déterminer des équivalences numériques (commutativité, associativité)", grade: 5 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Déterminer des équivalences (distributivité)", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Sens)", text: "Traduire une situation par une suite d’opérations (chaînes)", grade: 6 },
+            // Opérations - Calcul
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul mental : Tables d'addition et soustractions correspondantes", grade: 2 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul mental : Tables de multiplication et divisions correspondantes", grade: 6 },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul écrit : Addition et soustraction de nombres naturels (1er et 2e cycles)", grades: [1, 2, 3, 4] },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul écrit : Multiplication de nombres naturels par un chiffre (2e cycle)", grades: [3, 4] },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul écrit : Multiplication de nombres naturels par plusieurs chiffres (3e cycle)", grades: [5, 6] },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul écrit : division de nombres naturels par un diviseur à un chiffre (2e cycle)", grades: [3, 4] },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul écrit : division de nombres naturels par un diviseur à plusieurs chiffres (3e cycle)", grades: [5, 6] },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul écrit : Addition et soustraction de nombres décimaux (2e et 3e cycles)", grades: [3, 4, 5, 6] },
+            { cat: "A. ARITHMÉTIQUE (Opérations - Calcul)", text: "Calcul écrit : Multiplication et division de nombres décimaux (3e cycle)", grades: [5, 6] },
+
+            // B. GÉOMÉTRIE
+            { cat: "B. GÉOMÉTRIE", text: "Se repérer et repérer des objets dans l’espace", grade: 2 },
+            { cat: "B. GÉOMÉTRIE", text: "Effectuer des activités de repérage sur un plan, une carte ou une grille", grade: 4 },
+            { cat: "B. GÉOMÉTRIE", text: "Se repérer dans le plan cartésien (1er quadrant)", grade: 4 },
+            { cat: "B. GÉOMÉTRIE", text: "Se repérer dans le plan cartésien (4 quadrants)", grade: 6 },
+            { cat: "B. GÉOMÉTRIE", text: "Comparer des objets de l'environnement à des solides", grade: 1 },
+            { cat: "B. GÉOMÉTRIE", text: "Identifier des solides", grade: 2 },
+            { cat: "B. GÉOMÉTRIE", text: "Décrire des solides (faces, sommets, arêtes)", grade: 4 },
+            { cat: "B. GÉOMÉTRIE", text: "Comparer et construire des solides", grade: 3 },
+            { cat: "B. GÉOMÉTRIE", text: "Identifier le développement de solides", grade: 5 },
+            { cat: "B. GÉOMÉTRIE", text: "Associer un solide à son développement", grade: 6 },
+            { cat: "B. GÉOMÉTRIE", text: "Tester la relation d'Euler", grade: 6 },
+            { cat: "B. GÉOMÉTRIE", text: "Identifier des figures planes", grade: 2 },
+            { cat: "B. GÉOMÉTRIE", text: "Décrire des figures planes (côtés, sommets, angles)", grade: 4 },
+            { cat: "B. GÉOMÉTRIE", text: "Classifier les polygones", grade: 4 },
+            { cat: "B. GÉOMÉTRIE", text: "Classifier les quadrilatères", grade: 5 },
+            { cat: "B. GÉOMÉTRIE", text: "Classifier les triangles", grade: 6 },
+            { cat: "B. GÉOMÉTRIE", text: "Décrire le cercle", grade: 6 },
+            { cat: "B. GÉOMÉTRIE", text: "Identifier des régularités dans une frise ou un dallage", grade: 1 },
+            { cat: "B. GÉOMÉTRIE", text: "Poursuivre une frise ou un dallage", grade: 2 },
+            { cat: "B. GÉOMÉTRIE", text: "Produire des frises et des dallages (réflexion)", grade: 4 },
+            { cat: "B. GÉOMÉTRIE", text: "Produire des frises et des dallages (translation, rotation)", grade: 6 },
+
+            // C. MESURE
+            { cat: "C. MESURE", text: "Estimer et mesurer les longueurs (non conventionnelles)", grade: 1 },
+            { cat: "C. MESURE", text: "Estimer et mesurer les longueurs (conventionnelles)", grade: 5 },
+            { cat: "C. MESURE", text: "Établir des relations entre les unités de mesure de longueur", grade: 6 },
+            { cat: "C. MESURE", text: "Calculer le périmètre de figures planes", grade: 5 },
+            { cat: "C. MESURE", text: "Estimer et mesurer la surface (non conventionnelles)", grade: 3 },
+            { cat: "C. MESURE", text: "Estimer et mesurer la surface (conventionnelles)", grade: 5 },
+            { cat: "C. MESURE", text: "Calculer l’aire de rectangles, carrés, triangles", grade: 6 },
+            { cat: "C. MESURE", text: "Estimer et mesurer le volume (non conventionnelles)", grade: 4 },
+            { cat: "C. MESURE", text: "Estimer et mesurer le volume (conventionnelles)", grade: 6 },
+            { cat: "C. MESURE", text: "Calculer le volume de prismes droits", grade: 6 },
+            { cat: "C. MESURE", text: "Comparer des angles (droit, aigu, obtus)", grade: 4 },
+            { cat: "C. MESURE", text: "Estimer et mesurer des angles en degrés", grade: 6 },
+            { cat: "C. MESURE", text: "Estimer et mesurer la capacité", grade: 5 },
+            { cat: "C. MESURE", text: "Estimer et mesurer la masse", grade: 5 },
+            { cat: "C. MESURE", text: "Établir des relations entre les unités de mesure", grade: 6 },
+            { cat: "C. MESURE", text: "Estimer et mesurer le temps", grade: 5 },
+            { cat: "C. MESURE", text: "Établir des relations entre les unités de temps", grade: 6 },
+            { cat: "C. MESURE", text: "Estimer et mesurer la température", grade: 5 },
+
+            // D. STATISTIQUE ET PROBABILITÉ
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Formuler des questions d’enquête", grade: 5 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Collecter, décrire et organiser des données", grade: 5 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Interpréter des données à l'aide d'un tableau/pictogramme/bandes", grade: 3 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Interpréter des données à l'aide d'un diagramme à ligne brisée", grade: 5 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Interpréter des données à l'aide d'un diagramme circulaire", grade: 6 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Calculer et interpréter la moyenne arithmétique", grade: 6 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Expérimenter des activités liées au hasard", grade: 2 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Dénombrer les résultats possibles d’une expérience aléatoire", grade: 5 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Calculer la probabilité d’un événement", grade: 6 },
+            { cat: "D. STATISTIQUE ET PROBAB.", text: "Comparer des résultats théoriques et expérimentaux", grade: 6 }
+        ];
+
+        let historyList = [];
+
+        // --- INITIALISATION ---
+        window.onload = () => {
+            populateSelect('niveauScolaire', niveaux);
+            populateSelect('discipline', Object.keys(matieresEtCompetences));
+            populateSelect('roleIA', rolesIA);
+            populateSelect('formatReponse', formatsReponse);
+            populateSelect('tonReponse', tonsReponse);
+            
+            renderCheckboxes('profilsContainer', 'profils', profilsEleves);
+            renderCheckboxesBlock('globalListsBlock', 'Stratégies pédagogiques', 'strategies', strategiesEfficaces);
+            renderCheckboxesBlock('globalListsBlock', 'Structures de classe', 'structures', structuresPedagogiques);
+        };
+
+        // --- UTILITAIRES D'INTERFACE ---
+        function populateSelect(id, array) {
+            const select = document.getElementById(id);
+            array.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item;
+                opt.textContent = item;
+                select.appendChild(opt);
+            });
+            const optAutre = document.createElement('option');
+            optAutre.value = "Autre";
+            optAutre.textContent = "Autre (précisez...)";
+            select.appendChild(optAutre);
+        }
+
+        function toggleAutre(selectId, inputId) {
+            const select = document.getElementById(selectId);
+            const input = document.getElementById(inputId);
+            if (select.value === "Autre") {
+                input.classList.remove('hidden');
+                input.focus();
+            } else {
+                input.classList.add('hidden');
+                input.value = "";
+            }
+        }
+
+        function getFinalValue(selectId, inputId) {
+            const select = document.getElementById(selectId);
+            const input = document.getElementById(inputId);
+            return select && select.value === "Autre" ? input.value.trim() : select.value;
+        }
+
+        function getCheckedValues(name) {
+            const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function renderCheckboxes(containerId, name, items) {
+            const container = document.getElementById(containerId);
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "flex items-start mb-2 w-full md:w-1/2";
+                div.innerHTML = `
+                    <input type="checkbox" id="${name}_${item.replace(/\s+/g, '')}" name="${name}" value="${item}" class="mt-1 h-4 w-4 text-indigo-600 border-gray-300 rounded cursor-pointer">
+                    <label for="${name}_${item.replace(/\s+/g, '')}" class="ml-2 text-sm text-gray-700 cursor-pointer">${item}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addCustomCheckbox(containerId, inputId) {
+            const input = document.getElementById(inputId);
+            const val = input.value.trim();
+            if (val === '') return;
+            
+            const name = containerId.replace('Container', '').replace('List', '');
+            const container = document.getElementById(containerId);
+            if(document.querySelector(`input[name="${name}"][value="${val}"]`)) {
+                input.value = '';
+                return;
+            }
+
+            const div = document.createElement('div');
+            div.className = "flex items-start mb-2 w-full md:w-1/2 fade-in";
+            const safeId = `${name}_custom_${Date.now()}`;
+            div.innerHTML = `
+                <input type="checkbox" id="${safeId}" name="${name}" value="${val}" checked class="mt-1 h-4 w-4 text-indigo-600 border-gray-300 rounded cursor-pointer">
+                <label for="${safeId}" class="ml-2 text-sm text-gray-700 cursor-pointer font-semibold">${val}</label>
+            `;
+            container.appendChild(div);
+            input.value = '';
+        }
+
+        function renderCheckboxesBlock(containerId, title, name, items) {
+            const container = document.getElementById(containerId);
+            const wrapper = document.createElement('div');
+            wrapper.className = "p-4 border border-gray-200 rounded-lg bg-white shadow-sm";
+            
+            wrapper.innerHTML = `
+                <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    ${title} (Sélection multiple)
+                </label>
+                <div id="${name}Container" class="flex flex-wrap gap-x-2 text-sm mb-3"></div>
+                <div class="flex items-center gap-2 mt-2">
+                    <input type="text" id="${name}CustomInput" placeholder="Autre choix..." class="block w-full sm:text-sm border-gray-300 rounded-md p-2 border">
+                    <button type="button" onclick="addCustomCheckbox('${name}Container', '${name}CustomInput')" class="px-3 py-2 bg-indigo-100 text-indigo-700 rounded-md hover:bg-indigo-200 text-sm font-medium">Ajouter</button>
+                </div>
+            `;
+            container.appendChild(wrapper);
+            renderCheckboxes(`${name}Container`, name, items);
+        }
+
+        // --- GESTION DES DISCIPLINES ET MATHÉMATIQUES ---
+        function handleDisciplineChange() {
+            toggleAutre('discipline', 'disciplineAutre');
+            const discipline = document.getElementById('discipline').value;
+            const container = document.getElementById('disciplineSpecificContainer');
+            const warning = document.getElementById('disciplineWarning');
+            const standardBlock = document.getElementById('standardCompetenceBlock');
+            const mathBlock = document.getElementById('mathSpecificBlock');
+            const standardLists = document.getElementById('standardListsBlock');
+            
+            if (!discipline) {
+                container.classList.add('hidden');
+                warning.classList.remove('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            warning.classList.add('hidden');
+            standardLists.innerHTML = ''; 
+
+            if (discipline === "Mathématique") {
+                standardBlock.classList.add('hidden');
+                mathBlock.classList.remove('hidden');
+            } else {
+                mathBlock.classList.add('hidden');
+                standardBlock.classList.remove('hidden');
+                
+                const compSelect = document.getElementById('competenceTravaillee');
+                compSelect.innerHTML = '<option value="">-- Sélectionnez la compétence --</option>';
+                const data = matieresEtCompetences[discipline];
+                
+                if (data && data.competences) {
+                    data.competences.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c;
+                        opt.textContent = c;
+                        compSelect.appendChild(opt);
+                    });
+                }
+                const optAutre = document.createElement('option');
+                optAutre.value = "Autre";
+                optAutre.textContent = "Autre (précisez...)";
+                compSelect.appendChild(optAutre);
+
+                if (data) {
+                    if(data.processus) renderCheckboxesBlock('standardListsBlock', `Processus et Démarches (${discipline})`, 'processus', data.processus);
+                    if(data.contenus) renderCheckboxesBlock('standardListsBlock', `Contenus ciblés (${discipline})`, 'contenus', data.contenus);
+                    if(data.productions) renderCheckboxesBlock('standardListsBlock', `Productions attendues (${discipline})`, 'productions', data.productions);
+                }
+            }
+        }
+
+        function handleMathCycleChange() {
+            const cycle = document.getElementById('mathCycle').value;
+            const gradeContainer = document.getElementById('mathGradeContainer');
+            const gradeSelect = document.getElementById('mathGrade');
+            const conceptsUI = document.getElementById('mathConceptsUI');
+            
+            gradeSelect.innerHTML = '<option value="">-- Choisir l\'année --</option>';
+            conceptsUI.classList.add('hidden');
+
+            if (cycle === "1") {
+                gradeSelect.innerHTML += '<option value="1">1re année du primaire</option><option value="2">2e année du primaire</option>';
+                gradeContainer.classList.remove('hidden');
+            } else if (cycle === "2") {
+                gradeSelect.innerHTML += '<option value="3">3e année du primaire</option><option value="4">4e année du primaire</option>';
+                gradeContainer.classList.remove('hidden');
+            } else if (cycle === "3") {
+                gradeSelect.innerHTML += '<option value="5">5e année du primaire</option><option value="6">6e année du primaire</option>';
+                gradeContainer.classList.remove('hidden');
+            } else {
+                gradeContainer.classList.add('hidden');
+            }
+        }
+
+        function renderMathConcepts() {
+            const gradeStr = document.getElementById('mathGrade').value;
+            const conceptsUI = document.getElementById('mathConceptsUI');
+            const listContainer = document.getElementById('mathConceptsList');
+            
+            if (!gradeStr) {
+                conceptsUI.classList.add('hidden');
+                return;
+            }
+            
+            const selectedGrade = parseInt(gradeStr);
+            const selectedCycle = Math.ceil(selectedGrade / 2);
+            conceptsUI.classList.remove('hidden');
+            listContainer.innerHTML = '';
+
+            let currentCategory = "";
+
+            mathConceptsData.forEach(concept => {
+                if (concept.cat !== currentCategory) {
+                    currentCategory = concept.cat;
+                    const catTitle = document.createElement('h5');
+                    catTitle.className = "font-bold text-gray-700 mt-4 mb-2 bg-gray-100 p-1 rounded";
+                    catTitle.textContent = currentCategory;
+                    listContainer.appendChild(catTitle);
+                }
+
+                let textStyle = "opacity-60 text-gray-500 font-normal"; 
+                const conceptGrades = concept.grades || [concept.grade];
+
+                if (conceptGrades.includes(selectedGrade)) {
+                    textStyle = "text-blue-600 font-extrabold"; 
+                } else if (conceptGrades.some(g => Math.ceil(g / 2) === selectedCycle)) {
+                    textStyle = "font-bold text-gray-900"; 
+                }
+
+                const div = document.createElement('div');
+                div.className = "flex items-start mb-1";
+                div.innerHTML = `
+                    <input type="checkbox" name="math_concepts" value="${concept.text}" class="mt-1 mr-2 h-4 w-4 text-blue-600 border-gray-300 rounded cursor-pointer">
+                    <label class="text-sm cursor-pointer ${textStyle}">${concept.text}</label>
+                `;
+                div.querySelector('label').onclick = () => { div.querySelector('input').click(); };
+                
+                listContainer.appendChild(div);
+            });
+        }
+
+        // --- GÉNÉRATION DU PROMPT ---
+        function formatList(arr) {
+            return arr && arr.length > 0 ? '- ' + arr.join('\n- ') : '- Non spécifié';
+        }
+
+        function generatePrompt() {
+            const discipline = getFinalValue('discipline', 'disciplineAutre');
+            const niveau = getFinalValue('niveauScolaire', 'niveauScolaireAutre');
+            const role = getFinalValue('roleIA', 'roleIAAutre');
+            const format = getFinalValue('formatReponse', 'formatReponseAutre');
+            const ton = getFinalValue('tonReponse', 'tonReponseAutre');
+            
+            const cibleApprentissage = document.getElementById('cibleApprentissage').value.trim();
+            const materiel = document.getElementById('materiel').value.trim();
+            const canevas = document.getElementById('canevasPlanification').value.trim();
+            const intention = document.getElementById('intentionPedagogique')?.value.trim();
+            
+            const profils = getCheckedValues('profils');
+            const strategies = getCheckedValues('strategies');
+            const structures = getCheckedValues('structures');
+
+            let competenceText = "";
+            let processusText = "";
+            let contenusText = "";
+            let productionsText = "";
+
+            if (discipline === "Mathématique") {
+                const mathComp = document.getElementById('mathCompetence').value;
+                const cycle = document.getElementById('mathCycle').options[document.getElementById('mathCycle').selectedIndex]?.text;
+                const grade = document.getElementById('mathGrade').options[document.getElementById('mathGrade').selectedIndex]?.text;
+                competenceText = mathComp ? `${mathComp} (${grade})` : "Non spécifié";
+                
+                const mathConceptsChecked = getCheckedValues('math_concepts');
+                contenusText = formatList(mathConceptsChecked);
+                processusText = "- Démarche mathématique liée aux concepts ciblés";
+                productionsText = "- Traces de résolution mathématique";
+            } else {
+                competenceText = getFinalValue('competenceTravaillee', 'competenceTravailleeAutre');
+                processusText = formatList(getCheckedValues('processus'));
+                contenusText = formatList(getCheckedValues('contenus'));
+                productionsText = formatList(getCheckedValues('productions'));
+            }
+
+            const prompt = `
+[GUIDE POUR RÉDIGER UNE BONNE REQUÊTE IA - PFEQ]
+
+--- CONTEXTE ---
+Niveau scolaire : ${niveau || 'Non spécifié'}
+Discipline : ${discipline || 'Non spécifiée'}
+Cible spécifique : ${cibleApprentissage || 'Non spécifiée'}
+Élèves ciblés (Profils) : ${profils.length > 0 ? profils.join(' ; ') : 'Non spécifié'}
+
+--- RÔLE ---
+Agis comme : ${role || 'Expert pédagogique'}.
+
+--- ACTION (TÂCHE À ACCOMPLIR) ---
+Planifie une situation d'apprentissage en respectant le Programme de formation de l'école québécoise (PFEQ) et les critères suivants :
+
+Compétence travaillée : ${competenceText || 'Non spécifiée'}
+Intention pédagogique (cible générale) : ${intention || 'Non spécifiée'}
+
+Stratégies efficaces à prioriser :
+${formatList(strategies)}
+
+Structures pédagogiques proposées :
+${formatList(structures)}
+
+Processus (actes d'apprentissage / démarches) :
+${processusText}
+
+Contenus spécifiques abordés :
+${contenusText}
+
+Productions attendues :
+${productionsText}
+
+Matériel pédagogique utilisé : ${materiel || 'Non spécifié'}
+
+${canevas ? `Canevas de planification spécifique à utiliser :
+[Canevas]
+${canevas}` : ''}
+
+--- FORMAT ---
+Présente le résultat sous la forme : ${format || 'Standard'}.
+
+--- TON ---
+Utilise un ton : ${ton || 'Professionnel'}.
+            `.trim();
+
+            document.getElementById('emptyResultState').classList.add('hidden');
+            const resultContainer = document.getElementById('resultContainer');
+            resultContainer.classList.remove('hidden');
+            document.getElementById('promptOutput').textContent = prompt;
+
+            const date = new Date().toLocaleString('fr-CA');
+            historyList.unshift({ id: Date.now(), prompt, date });
+            if(historyList.length > 10) historyList.pop();
+            renderHistory();
+
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            if (historyList.length === 0) {
+                list.innerHTML = '<p class="text-sm text-gray-400 italic">Aucun historique pour le moment.</p>';
+                return;
+            }
+            historyList.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "p-3 bg-gray-50 rounded border text-sm relative group hover:bg-gray-100 transition cursor-pointer";
+                div.onclick = () => {
+                    document.getElementById('promptOutput').textContent = item.prompt;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+                div.innerHTML = `
+                    <button onclick="deleteHistory(event, ${item.id})" class="absolute top-2 right-2 text-red-400 opacity-0 group-hover:opacity-100 hover:text-red-600 bg-white rounded-full p-1 shadow-sm" title="Supprimer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                    <p class="text-[10px] text-gray-500 mb-1">${item.date}</p>
+                    <p class="line-clamp-3 text-gray-700">${item.prompt}</p>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function deleteHistory(e, id) {
+            e.stopPropagation();
+            historyList = historyList.filter(h => h.id !== id);
+            renderHistory();
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('promptOutput').textContent;
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            const btn = document.getElementById('copyBtn');
+            const span = document.getElementById('copyText');
+            btn.classList.replace('bg-indigo-600', 'bg-green-500');
+            btn.classList.replace('hover:bg-indigo-700', 'hover:bg-green-600');
+            span.textContent = "Copié dans le presse-papiers !";
+            
+            setTimeout(() => {
+                btn.classList.replace('bg-green-500', 'bg-indigo-600');
+                btn.classList.replace('hover:bg-green-600', 'hover:bg-indigo-700');
+                span.textContent = "Copier la requête";
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
